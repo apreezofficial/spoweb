@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Markdown } from './markdown';
 
 // autchat live chat for this site. It talks to the autchat widget REST API:
 //   POST {api}/widget/conversations                 -> { id, visitor_token }
@@ -170,9 +171,9 @@ export default function AutchatChat() {
             </header>
             <div className="ac-list" aria-live="polite">
               {msgs.map((m) => (
-                <p key={m.id} className={`ac-msg ${m.from}`}>
-                  {m.text}
-                </p>
+                <div key={m.id} className={`ac-msg ${m.from}`}>
+                  {m.from === 'me' ? m.text : <Markdown text={m.text} />}
+                </div>
               ))}
               {busy && <p className="ac-msg bot ac-typing">…</p>}
               <div ref={end} />
@@ -207,7 +208,7 @@ const CSS = `
 .ac-panel header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#141415;color:#fff}
 .ac-panel header button{border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer}
 .ac-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f6f5f4}
-.ac-msg{margin:0;max-width:84%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.ac-msg{margin:0;max-width:84%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.45;word-break:break-word}.ac-msg.me{white-space:pre-wrap}.ac-msg .md-p{margin:0 0 6px}.ac-msg>:last-child{margin-bottom:0}.ac-msg ul,.ac-msg ol{margin:4px 0 6px;padding-left:20px}.ac-msg code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:5px;font-size:.92em}.ac-msg pre{margin:6px 0;padding:8px 10px;background:#141415;color:#f3f1ef;border-radius:8px;overflow-x:auto;font-size:12px}.ac-msg a{color:inherit;text-decoration:underline}
 .ac-msg.me{align-self:flex-end;background:#1d71ea;color:#fff}
 .ac-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e5e2e0}\n.ac-msg.team{align-self:flex-start;background:#eaf2ff;border:1px solid #c9dcfb}
 .ac-msg.sys{align-self:center;background:none;color:#6b6866;font-size:12.5px;text-align:center}
