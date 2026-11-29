@@ -81,11 +81,18 @@ export default function AutchatChat() {
         const fresh: Msg[] = [];
         for (const m of r.data) {
           lastSeq.current = Math.max(lastSeq.current, m.seq);
-          if (seen.current.has(m.id) || m.sender_type === 'visitor') continue;
+          if (seen.current.has(m.id)) continue;
           seen.current.add(m.id);
           fresh.push({
             id: m.id,
-            from: m.sender_type === 'human' ? 'team' : m.sender_type === 'ai' ? 'bot' : 'sys',
+            from:
+              m.sender_type === 'visitor'
+                ? 'me'
+                : m.sender_type === 'human'
+                  ? 'team'
+                  : m.sender_type === 'ai'
+                    ? 'bot'
+                    : 'sys',
             text: m.text,
           });
         }
@@ -128,6 +135,7 @@ export default function AutchatChat() {
           body: JSON.stringify({ text: value, client_msg_id: `c${Date.now()}` }),
         }
       );
+      seen.current.add(r.id);
       if (r.assistant_reply?.id) seen.current.add(r.assistant_reply.id);
       lastSeq.current = 0; // re-sync from the start; ids already shown are skipped
       setMsgs((m) => [
